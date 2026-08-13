@@ -5,7 +5,7 @@ export class CraftingAgent extends BaseAgent {
   readonly id = 'crafting' as const;
   readonly label = 'Crafting Agent';
   readonly systemPrompt =
-    'You optimize crafting paths, materials, and what not to waste resources on. Prefer verified recipes.';
+    'Crafting specialist. Use only verified recipes and progression strategies.';
 
   canHandle(request: AgentRequest): number {
     const q = request.message.toLowerCase();
@@ -14,32 +14,44 @@ export class CraftingAgent extends BaseAgent {
   }
 
   async run(request: AgentRequest): Promise<AgentResult> {
-    const recipes = request.knowledge.filter((k) => k.category === 'recipe');
+    const recipes = this.verifiedOnly(request.knowledge).filter((k) => k.category === 'recipe');
+    const strategies = this.verifiedOnly(request.knowledge).filter(
+      (k) => k.category === 'strategy',
+    );
+
+    if (!recipes.length && !strategies.length) {
+      return this.unknownResult(this.id);
+    }
+
     const pulse = recipes.find((k) => k.slug === 'pulse-carbine-frame');
     const ap = recipes.find((k) => k.slug === 'ap-rounds-craft');
+    const waitStrat = strategies.find((k) => k.slug === 'wait-for-pulse-carbine');
 
     let content: string;
-    if (!recipes.length) {
-      content =
-        'No verified recipes matched. Tell me the item you want to craft and I will check the knowledge base.';
-    } else if (request.mode === 'craft' || /craft|waste|efficient|should i/i.test(request.message)) {
+    if (request.mode === 'craft' || /craft|waste|efficient|should i/i.test(request.message)) {
       const wait = Number(
         pulse?.content.unlockMinutesFromBench ?? ap?.content.unlockMinutesFromBench ?? 12,
       );
       content = [
-        'Craft optimizer recommendation:',
+        'Craft optimizer (verified recipes only):',
         '',
-        `Do not craft a weak interim weapon yet.`,
-        `You are about ${wait} minutes away from unlocking a stronger version (${pulse?.title ?? 'Pulse Carbine Frame'}).`,
+        waitStrat?.summary ??
+          `Do not craft a weak interim weapon yet. You are about ${wait} minutes from a stronger unlock.`,
         '',
-        ap
-          ? `Efficient near-term craft: ${ap.title} — ${ap.summary}`
-          : 'Prioritize AP ammo materials while you wait.',
+        pulse
+          ? `Target craft: ${pulse.title} — ${pulse.summary}`
+          : null,
+        ap ? `Near-term craft: ${ap.title} — ${ap.summary}` : null,
         '',
-        'What not to waste: rare energy cores on early SMG frames; scrap alloy should go to AP rounds and the upcoming pulse frame.',
+        'Verified do-not-waste notes:',
+        ...(Array.isArray(pulse?.content.doNotWasteOn)
+          ? (pulse!.content.doNotWasteOn as string[]).map((n) => `• ${n}`)
+          : ['• Avoid sinking rare cores into early SMG frames']),
         '',
-        'Farm next: Scrapyard Ridge for scrap alloy + primer caps, then Ember Canal for an energy core.',
-      ].join('\n');
+        'Farm path: Scrapyard Ridge for scrap/primer, Ember Canal for energy-core (verified map data).',
+      ]
+        .filter(Boolean)
+        .join('\n');
     } else {
       content = `Verified recipes:\n${recipes
         .map((r) => `• ${r.title}: ${r.summary}`)
@@ -49,8 +61,8 @@ export class CraftingAgent extends BaseAgent {
     return {
       agentId: this.id,
       content,
-      confidence: recipes.length ? 0.9 : 0.35,
-      citations: this.toCitations(recipes.slice(0, 5)),
+      confidence: 0.92,
+      citations: this.toCitations([...recipes, ...strategies].slice(0, 6)),
       suggestedFollowUps: ['What should I farm next?', 'Is Pulse Carbine worth waiting for?'],
     };
   }

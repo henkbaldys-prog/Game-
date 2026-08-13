@@ -45,6 +45,7 @@ See:
 - [docs/DATABASE.md](docs/DATABASE.md)
 - [docs/FOLDER_STRUCTURE.md](docs/FOLDER_STRUCTURE.md)
 - [docs/ROADMAP.md](docs/ROADMAP.md)
+- [docs/KNOWLEDGE_SYSTEM.md](docs/KNOWLEDGE_SYSTEM.md) — Wardogs verified knowledge domains
 
 ### Adding a game
 

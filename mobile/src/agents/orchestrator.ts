@@ -12,8 +12,9 @@ import type {
   OrchestratorResult,
   ToolMode,
 } from '../types';
-import { retrieveKnowledge } from '../services/rag/retriever';
+import { retrieveKnowledgeDetailed } from '../services/rag/retriever';
 import { refineWithLLM } from '../services/ai/chatService';
+import { UNKNOWN_ANSWER } from '../games/wardogs/knowledge/schema';
 
 const MODE_BIAS: Record<ToolMode, AgentId[]> = {
   coach: ['combat', 'inventory', 'crafting', 'exploration', 'meta'],
@@ -38,12 +39,40 @@ export class AgentOrchestrator {
   }
 
   async handle(request: Omit<AgentRequest, 'knowledge'>): Promise<OrchestratorResult> {
-    const knowledge = retrieveKnowledge(request.gameSlug, request.message, {
+    const greeting =
+      isGreeting(request.message) &&
+      request.history.filter((m) => m.role !== 'system').length === 0;
+
+    if (greeting) {
+      return {
+        content: `Hi, I'm your AI Game Coach. How can I help you?\n\nI answer only from verified **${request.gameSlug}** knowledge — weapons, equipment, enemies, maps, strategies, and crafting. If I don't know, I'll say so.`,
+        agentsUsed: ['general'],
+        citations: [],
+        unknownClaims: [],
+        sessionPatch: { lastAgents: ['general'] },
+      };
+    }
+
+    const retrieval = retrieveKnowledgeDetailed(request.gameSlug, request.message, {
       imageHint: Boolean(request.imageBase64),
       mode: request.mode,
+      verifiedOnly: true,
     });
 
-    const fullRequest: AgentRequest = { ...request, knowledge };
+    const fullRequest: AgentRequest = { ...request, knowledge: retrieval.entries };
+
+    if (!retrieval.matched) {
+      return {
+        content: UNKNOWN_ANSWER,
+        agentsUsed: ['factChecker'],
+        citations: [],
+        unknownClaims: [retrieval.reason ?? 'No verified match'],
+        sessionPatch: {
+          lastAgents: ['factChecker'],
+          notes: [`Unresolved: ${retrieval.reason ?? 'unknown'}`],
+        },
+      };
+    }
 
     const scored = this.agents
       .map((agent) => ({
@@ -65,26 +94,27 @@ export class AgentOrchestrator {
     }
 
     const merged = mergeAgentResults(results);
-    const checked = this.factChecker.check(merged, knowledge);
-
-    const greetingBoost =
-      isGreeting(request.message) && request.history.filter((m) => m.role !== 'system').length === 0;
-
-    let content = greetingBoost
-      ? `Hi, I'm your AI Game Coach. How can I help you?\n\nI am synced to **${request.gameSlug}**. Ask about bosses, builds, crafts, or drop a screenshot.`
-      : checked.content;
-
-    content = await refineWithLLM({
-      userMessage: request.message,
-      draft: content,
-      gameSlug: request.gameSlug,
-      citations: checked.citations,
-      mode: request.mode,
+    const checked = this.factChecker.check(merged, retrieval.entries, {
+      matched: retrieval.matched,
     });
+
+    let content = checked.content;
+    if (checked.passed) {
+      content = await refineWithLLM({
+        userMessage: request.message,
+        draft: content,
+        gameSlug: request.gameSlug,
+        citations: checked.citations,
+        mode: request.mode,
+        verifiedOnly: true,
+      });
+    }
 
     return {
       content,
-      agentsUsed: results.map((r) => r.agentId),
+      agentsUsed: checked.passed
+        ? [...results.map((r) => r.agentId), 'factChecker']
+        : ['factChecker'],
       citations: checked.citations,
       unknownClaims: checked.unknownClaims,
       sessionPatch: {
@@ -106,17 +136,21 @@ function isGreeting(message: string): boolean {
 }
 
 function mergeAgentResults(results: AgentResult[]): AgentResult {
-  if (results.length === 1) return results[0];
-  const content = results.map((r) => r.content).join('\n\n');
-  const citations = results.flatMap((r) => r.citations);
+  const known = results.filter(
+    (r) => r.confidence > 0 && r.content !== UNKNOWN_ANSWER && !r.content.startsWith("I don't know"),
+  );
+  const usable = known.length ? known : results;
+  if (usable.length === 1) return usable[0];
+  const content = usable.map((r) => r.content).join('\n\n');
+  const citations = usable.flatMap((r) => r.citations);
   const confidence =
-    results.reduce((sum, r) => sum + r.confidence, 0) / Math.max(results.length, 1);
+    usable.reduce((sum, r) => sum + r.confidence, 0) / Math.max(usable.length, 1);
   return {
-    agentId: results[0].agentId,
+    agentId: usable[0].agentId,
     content,
     confidence,
     citations,
-    suggestedFollowUps: results.flatMap((r) => r.suggestedFollowUps ?? []).slice(0, 3),
+    suggestedFollowUps: usable.flatMap((r) => r.suggestedFollowUps ?? []).slice(0, 3),
   };
 }
 

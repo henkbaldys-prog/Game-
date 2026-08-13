@@ -33,15 +33,30 @@ export async function analyzeScreenshot(input: {
   const knowledge = retrieveKnowledge(
     input.gameSlug,
     input.goal ?? 'loadout equipment weapons inventory stats',
-    { imageHint: true, mode: 'analyzer', limit: 8 },
+    { imageHint: true, mode: 'analyzer', limit: 8, verifiedOnly: true },
   );
 
-  const citations: Citation[] = knowledge.map((k) => ({
-    entryId: k.id,
-    title: k.title,
-    category: k.category,
-    verified: k.verified,
-  }));
+  const citations: Citation[] = knowledge
+    .filter((k) => k.verified)
+    .map((k) => ({
+      entryId: k.id,
+      title: k.title,
+      category: k.category,
+      verified: true,
+    }));
+
+  if (!citations.length) {
+    return {
+      summary:
+        "I don't know enough verified Wardogs gear data to analyze this screenshot confidently.",
+      findings: [],
+      recommendations: [
+        'Ask about a known weapon, enemy, or craft from the verified knowledge base.',
+      ],
+      citations: [],
+      raw: 'No verified knowledge matched.',
+    };
+  }
 
   const openai = getClient();
   if (!openai || appConfig.isDemoMode) {
@@ -61,8 +76,8 @@ export async function analyzeScreenshot(input: {
           role: 'system',
           content: [
             'Analyze this game screenshot for weapons, equipment, inventory, stats, enemies, maps, resources.',
-            'Only assert facts supported by the image or the verified knowledge block.',
-            'If unsure, say unknown.',
+            'Only assert facts supported by the image AND the verified knowledge block.',
+            'If unsure or not in verified knowledge, say you do not know. Never invent.',
             `Verified knowledge:\n${knowledgeBlock}`,
           ].join('\n'),
         },

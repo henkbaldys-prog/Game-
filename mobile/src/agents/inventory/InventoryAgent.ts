@@ -5,7 +5,7 @@ export class InventoryAgent extends BaseAgent {
   readonly id = 'inventory' as const;
   readonly label = 'Inventory Agent';
   readonly systemPrompt =
-    'You analyze equipment and inventory. Compare items, spot weaknesses, recommend upgrades using verified knowledge only.';
+    'Inventory specialist. Compare equipment and weapons using verified records only.';
 
   canHandle(request: AgentRequest): number {
     const q = request.message.toLowerCase();
@@ -19,40 +19,51 @@ export class InventoryAgent extends BaseAgent {
       'item',
       'stat',
       'build',
+      'helmet',
+      'chest',
     ];
-    return keys.some((k) => q.includes(k)) || request.mode === 'analyzer'
-      ? 0.88
-      : 0.12;
+    return keys.some((k) => q.includes(k)) || request.mode === 'analyzer' ? 0.88 : 0.12;
   }
 
   async run(request: AgentRequest): Promise<AgentResult> {
-    const relevant = request.knowledge.filter((k) =>
-      ['item', 'weapon'].includes(k.category),
+    const relevant = this.verifiedOnly(request.knowledge).filter((k) =>
+      ['item', 'weapon', 'equipment', 'strategy'].includes(k.category),
     );
 
-    const razor = relevant.find((k) => k.slug === 'razor-smg');
-    const breach = relevant.find((k) => k.slug === 'breach-marksman');
+    if (!relevant.length) {
+      return this.unknownResult(this.id);
+    }
+
+    const weapons = relevant.filter((k) => k.category === 'weapon');
+    const equipment = relevant.filter((k) => k.category === 'equipment');
+    const strategies = relevant.filter((k) => k.category === 'strategy');
+
+    const razor = weapons.find((k) => k.slug === 'razor-smg');
+    const breach = weapons.find((k) => k.slug === 'breach-marksman');
+    const antiArmor = strategies.find((k) => k.slug === 'anti-armor-loadout');
 
     let content: string;
     if (request.imageBase64 || /screenshot|loadout|equipment/i.test(request.message)) {
       content = [
-        'Inventory analysis (verified arsenal context):',
+        'Inventory analysis (verified arsenal & gear):',
         '',
-        'Your current loadout reads strong for close range but weak against armored enemies.',
+        antiArmor
+          ? antiArmor.summary
+          : 'Close-range ballistic kits struggle against armored enemies.',
         '',
-        'Recommended changes:',
-        `1. ${breach ? `Replace or supplement with ${breach.title} for armor penetration.` : 'Add an armor-piercing primary from the verified arsenal.'}`,
-        '2. Upgrade attachments toward AP rounds / compensator stability.',
-        `3. ${razor ? `Keep ${razor.title} only as a secondary for unarmored clears.` : 'Reserve SMGs for unarmored packs.'}`,
-        '',
-        'Save currency for mid-tier energy frames instead of sinking into early SMG crafts.',
-      ].join('\n');
-    } else if (!relevant.length) {
-      content =
-        'I need a clearer look at your inventory. Upload a screenshot or list your weapons and I will compare them against verified item data.';
+        'Recommended changes from verified data:',
+        `1. ${breach ? `Use ${breach.title} for armor penetration.` : 'Use a verified AP primary from the arsenal.'}`,
+        '2. Prefer AP rounds / stability attachments from verified weapon data.',
+        `3. ${razor ? `Keep ${razor.title} as a secondary for unarmored clears only.` : 'Keep SMGs for unarmored packs only.'}`,
+        equipment.length
+          ? `\nVerified gear notes:\n${equipment.map((e) => `• ${e.title}: ${e.summary}`).join('\n')}`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
     } else {
-      content = `Equipment notes from the verified database:\n${relevant
-        .slice(0, 4)
+      content = `Verified equipment & weapons:\n${relevant
+        .slice(0, 6)
         .map((i) => `• ${i.title}: ${i.summary}`)
         .join('\n')}`;
     }
@@ -60,8 +71,8 @@ export class InventoryAgent extends BaseAgent {
     return {
       agentId: this.id,
       content,
-      confidence: relevant.length ? 0.84 : 0.4,
-      citations: this.toCitations(relevant.slice(0, 5)),
+      confidence: 0.88,
+      citations: this.toCitations(relevant.slice(0, 6)),
     };
   }
 }

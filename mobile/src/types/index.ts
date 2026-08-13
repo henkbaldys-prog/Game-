@@ -14,12 +14,14 @@ export type InputModality = 'text' | 'voice' | 'screenshot';
 export type KnowledgeCategory =
   | 'item'
   | 'weapon'
+  | 'equipment'
   | 'boss'
   | 'recipe'
   | 'location'
   | 'patch'
   | 'enemy'
-  | 'mechanic';
+  | 'mechanic'
+  | 'strategy';
 
 export interface KnowledgeEntry {
   id: string;

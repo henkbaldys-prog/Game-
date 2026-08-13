@@ -5,7 +5,7 @@ export class ExplorationAgent extends BaseAgent {
   readonly id = 'exploration' as const;
   readonly label = 'Exploration Agent';
   readonly systemPrompt =
-    'You provide farming routes, resource locations, and map knowledge from verified entries only.';
+    'Exploration specialist. Use only verified maps, routes, and farming strategies.';
 
   canHandle(request: AgentRequest): number {
     const q = request.message.toLowerCase();
@@ -14,30 +14,43 @@ export class ExplorationAgent extends BaseAgent {
   }
 
   async run(request: AgentRequest): Promise<AgentResult> {
-    const locations = request.knowledge.filter((k) => k.category === 'location');
-    if (!locations.length) {
-      return {
-        agentId: this.id,
-        content:
-          'I do not have a verified location for that yet. Name the resource and I will search the map database.',
-        confidence: 0.3,
-        citations: [],
-      };
+    const locations = this.verifiedOnly(request.knowledge).filter(
+      (k) => k.category === 'location',
+    );
+    const strategies = this.verifiedOnly(request.knowledge).filter(
+      (k) => k.category === 'strategy' && /farm|map|route/i.test(k.tags.join(' ')),
+    );
+
+    if (!locations.length && !strategies.length) {
+      return this.unknownResult(this.id);
     }
 
-    const content = `Exploration plan:\n${locations
+    const mapBlock = locations
       .map((l) => {
-        const route = l.content.route ? ` Route: ${String(l.content.route)}.` : '';
+        const routes = Array.isArray(l.content.routes)
+          ? ` Routes: ${(l.content.routes as string[]).join(' | ')}.`
+          : l.content.route
+            ? ` Route: ${String(l.content.route)}.`
+            : '';
         const time = l.content.bestTime ? ` Best time: ${String(l.content.bestTime)}.` : '';
-        return `• **${l.title}** — ${l.summary}${time}${route}`;
+        const resources = Array.isArray(l.content.resources)
+          ? ` Resources: ${(l.content.resources as string[]).join(', ')}.`
+          : '';
+        return `• **${l.title}** — ${l.summary}${time}${resources}${routes}`;
       })
-      .join('\n')}`;
+      .join('\n');
+
+    const stratBlock = strategies.length
+      ? `\n\nVerified farming strategies:\n${strategies
+          .map((s) => `• ${s.title}: ${s.summary}`)
+          .join('\n')}`
+      : '';
 
     return {
       agentId: this.id,
-      content,
-      confidence: 0.88,
-      citations: this.toCitations(locations),
+      content: `Exploration plan (verified maps only):\n${mapBlock}${stratBlock}`,
+      confidence: 0.9,
+      citations: this.toCitations([...locations, ...strategies]),
     };
   }
 }

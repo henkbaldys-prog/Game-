@@ -1,0 +1,113 @@
+[
+  {
+    "id": "wd-enemy-iron-hounds",
+    "domain": "enemies",
+    "slug": "iron-hounds",
+    "name": "Iron Hounds",
+    "summary": "Armored pack boss. Weak to explosive and armor-piercing rounds. Avoid prolonged mid-range trades.",
+    "type": "boss",
+    "threat": "high",
+    "weaknesses": ["explosive", "armor-piercing"],
+    "resistances": ["light-ballistic"],
+    "phases": 2,
+    "attackPatterns": ["paired lunges", "armor plate rush", "flank split after plate break"],
+    "tactics": [
+      "Break armor plates before committing DPS",
+      "Use cover between lunges",
+      "Razor SMG underperforms after plates drop if you lack AP ammo"
+    ],
+    "drops": ["scrap-alloy", "plated-fragment"],
+    "tags": ["enemy", "boss", "armor", "midgame"],
+    "verification": "verified",
+    "source": "wardogs-official-codex",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-enemy-ash-wraith",
+    "domain": "enemies",
+    "slug": "ash-wraith",
+    "name": "Ash Wraith",
+    "summary": "Fast aerial boss. Punish after dive attacks. Fire and shock status excel; heavy armor is wasteful.",
+    "type": "boss",
+    "threat": "extreme",
+    "weaknesses": ["fire", "shock"],
+    "resistances": ["kinetic-armor"],
+    "phases": 3,
+    "attackPatterns": ["dive telegraph", "ash cloud blind", "grounded recovery window"],
+    "tactics": [
+      "Strafe during dive telegraph",
+      "Save burst for grounded recovery window",
+      "Shock Injector extends punish windows"
+    ],
+    "drops": ["energy-core", "ash-shard"],
+    "tags": ["enemy", "boss", "aerial", "late"],
+    "verification": "verified",
+    "source": "wardogs-official-codex",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-enemy-armored-patrol",
+    "domain": "enemies",
+    "slug": "armored-patrol",
+    "name": "Armored Patrol",
+    "summary": "Plated infantry squads common on Scrapyard Ridge routes. Require AP or explosives.",
+    "type": "patrol",
+    "threat": "medium",
+    "weaknesses": ["armor-piercing", "explosive"],
+    "resistances": ["light-ballistic"],
+    "attackPatterns": ["suppressive fire", "advance in pairs"],
+    "tactics": [
+      "Prioritize plate break on the point man",
+      "Do not waste SMG ammo on full plates"
+    ],
+    "drops": ["primer-caps", "scrap-alloy"],
+    "tags": ["enemy", "patrol", "armor"],
+    "verification": "verified",
+    "source": "wardogs-official-codex",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-enemy-scrap-scavenger",
+    "domain": "enemies",
+    "slug": "scrap-scavenger",
+    "name": "Scrap Scavenger",
+    "summary": "Unarmored early enemy. Razor SMG and sidearms are efficient.",
+    "type": "trash",
+    "threat": "low",
+    "weaknesses": ["light-ballistic", "any"],
+    "resistances": [],
+    "attackPatterns": ["rush in groups", "weak ranged poke"],
+    "tactics": ["Clear with SMG before engaging plated units"],
+    "drops": ["scrap-alloy"],
+    "tags": ["enemy", "trash", "early"],
+    "verification": "verified",
+    "source": "wardogs-official-codex",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-enemy-ember-stalker",
+    "domain": "enemies",
+    "slug": "ember-stalker",
+    "name": "Ember Stalker",
+    "summary": "Fire-resistant elite in Ember Canal. Vulnerable to shock; kinetic armor is inefficient.",
+    "type": "elite",
+    "threat": "high",
+    "weaknesses": ["shock"],
+    "resistances": ["fire", "kinetic-armor"],
+    "attackPatterns": ["flank from canal mist", "burst after stealth close"],
+    "tactics": [
+      "Bring shock tools",
+      "Avoid fire-based crafts for this zone"
+    ],
+    "drops": ["energy-core", "shock-gel"],
+    "tags": ["enemy", "elite", "ember-canal"],
+    "verification": "verified",
+    "source": "wardogs-official-codex",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  }
+]

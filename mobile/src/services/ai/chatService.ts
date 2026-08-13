@@ -21,9 +21,14 @@ export async function refineWithLLM(input: {
   gameSlug: string;
   citations: Citation[];
   mode: ToolMode;
+  verifiedOnly?: boolean;
 }): Promise<string> {
   const openai = getClient();
   if (!openai || appConfig.isDemoMode) {
+    return input.draft;
+  }
+
+  if (input.verifiedOnly && input.citations.length === 0) {
     return input.draft;
   }
 
@@ -34,16 +39,17 @@ export async function refineWithLLM(input: {
 
     const completion = await openai.chat.completions.create({
       model: appConfig.openaiModel,
-      temperature: 0.4,
+      temperature: 0.2,
       messages: [
         {
           role: 'system',
           content: [
             'You are Game AI Coach — a Jarvis-like gaming teammate.',
             `Active game: ${input.gameSlug}. Mode: ${input.mode}.`,
-            'Rewrite the specialist draft into a concise, confident companion voice.',
-            'Never invent game facts. If something is unknown, say so clearly.',
-            'Keep structure and recommendations. Prefer short paragraphs and bullets.',
+            'Rewrite the specialist draft into a concise companion voice.',
+            'CRITICAL: Use ONLY facts present in the draft and verified citations.',
+            'If a detail is missing, say you do not know. Never invent weapons, stats, maps, crafts, or strategies.',
+            'Do not add new proper nouns that are not in the draft/citations.',
             `Verified citations:\n${citationBlock}`,
           ].join('\n'),
         },

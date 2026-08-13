@@ -1,48 +1,88 @@
 import type { AgentResult, Citation, KnowledgeEntry } from '../../types';
+import { UNKNOWN_ANSWER } from '../../games/wardogs/knowledge/schema';
 
 export interface FactCheckResult {
   content: string;
   citations: Citation[];
   unknownClaims: string[];
   passed: boolean;
+  usedVerifiedOnly: boolean;
 }
 
 /**
- * Fact Checker — prefers verified knowledge; marks unknowns instead of inventing.
+ * Fact Checker — AI may only answer from verified knowledge.
+ * If nothing verified supports the draft, replace with an explicit unknown.
  */
 export class FactCheckerAgent {
   readonly id = 'factChecker' as const;
 
-  check(draft: AgentResult, knowledge: KnowledgeEntry[]): FactCheckResult {
-    const verifiedIds = new Set(
-      knowledge.filter((k) => k.verified).map((k) => k.id),
+  check(
+    draft: AgentResult,
+    knowledge: KnowledgeEntry[],
+    options?: { matched?: boolean; isGreeting?: boolean },
+  ): FactCheckResult {
+    if (options?.isGreeting) {
+      return {
+        content: draft.content,
+        citations: [],
+        unknownClaims: [],
+        passed: true,
+        usedVerifiedOnly: true,
+      };
+    }
+
+    const verified = knowledge.filter((k) => k.verified);
+    const verifiedIds = new Set(verified.map((k) => k.id));
+    const verifiedCitations = draft.citations.filter(
+      (c) => c.verified && (verifiedIds.has(c.entryId) || verified.some((v) => v.id === c.entryId)),
     );
-    const verifiedCitations = draft.citations.filter((c) => verifiedIds.has(c.entryId) || c.verified);
 
     const unknownClaims: string[] = [];
+    const noMatch = options?.matched === false || verified.length === 0;
+    const lowTrust = draft.confidence < 0.5 || verifiedCitations.length === 0;
+
+    if (noMatch || (lowTrust && !hasVerifiedLanguage(draft.content))) {
+      unknownClaims.push(
+        noMatch ? 'No verified knowledge matched' : 'Draft lacked verified citations',
+      );
+      return {
+        content: UNKNOWN_ANSWER,
+        citations: [],
+        unknownClaims,
+        passed: false,
+        usedVerifiedOnly: true,
+      };
+    }
+
     let content = draft.content;
 
-    if (!knowledge.length && draft.confidence < 0.5) {
-      unknownClaims.push('No knowledge hits for this query');
-      content = `${content}\n\n_I could not verify additional details in the game knowledge base. I will not invent stats or locations._`;
+    // Strip absolute inventable claims if somehow present without citation support
+    if (verifiedCitations.length === 0 && /\b(always|guaranteed|definitely)\b/i.test(content)) {
+      content = UNKNOWN_ANSWER;
+      unknownClaims.push('Blocked absolute claim without verified citations');
+      return {
+        content,
+        citations: [],
+        unknownClaims,
+        passed: false,
+        usedVerifiedOnly: true,
+      };
     }
 
-    if (draft.confidence < 0.45 && !/do not have verified|could not verify|unknown/i.test(content)) {
-      content = `${content}\n\n_Confidence is low — treat this as incomplete until we confirm it in the knowledge base._`;
-      unknownClaims.push('Low confidence response');
-    }
-
-    // Strip obviously speculative absolute claims when no citations
-    if (!verifiedCitations.length && /\b(always|guaranteed|definitely)\b/i.test(content)) {
-      content = content.replace(/\b(always|guaranteed|definitely)\b/gi, 'typically');
-      unknownClaims.push('Softened absolute language without citations');
+    if (!/verified|knowledge base|codex|according to/i.test(content)) {
+      content = `${content}\n\n_Based only on verified Wardogs knowledge._`;
     }
 
     return {
       content,
       citations: verifiedCitations,
       unknownClaims,
-      passed: draft.confidence >= 0.45 || verifiedCitations.length > 0,
+      passed: true,
+      usedVerifiedOnly: true,
     };
   }
+}
+
+function hasVerifiedLanguage(content: string): boolean {
+  return /do not have verified|don't know|could not verify|I do not know|unknown/i.test(content);
 }

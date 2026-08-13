@@ -5,7 +5,7 @@ export class MetaAgent extends BaseAgent {
   readonly id = 'meta' as const;
   readonly label = 'Meta Agent';
   readonly systemPrompt =
-    'You track patch notes, balance changes, and current strategies from verified patch entries.';
+    'Meta specialist. Use only verified patch notes and current strategies. Never invent balance claims.';
 
   canHandle(request: AgentRequest): number {
     const q = request.message.toLowerCase();
@@ -14,31 +14,40 @@ export class MetaAgent extends BaseAgent {
   }
 
   async run(request: AgentRequest): Promise<AgentResult> {
-    const patches = request.knowledge.filter((k) => k.category === 'patch');
-    if (!patches.length) {
-      return {
-        agentId: this.id,
-        content:
-          'I do not have verified patch notes for that version in the knowledge base yet.',
-        confidence: 0.3,
-        citations: [],
-      };
+    const patches = this.verifiedOnly(request.knowledge).filter((k) => k.category === 'patch');
+    const strategies = this.verifiedOnly(request.knowledge).filter(
+      (k) => k.category === 'strategy',
+    );
+
+    if (!patches.length && !strategies.length) {
+      return this.unknownResult(this.id);
     }
 
-    const content = `Current meta (verified):\n${patches
-      .map((p) => {
-        const changes = Array.isArray(p.content.changes)
-          ? (p.content.changes as string[]).map((c) => `  - ${c}`).join('\n')
-          : '';
-        return `• **${p.title}**: ${p.summary}${changes ? `\n${changes}` : ''}`;
-      })
-      .join('\n\n')}`;
+    const parts: string[] = ['Current meta (verified only):'];
+    if (patches.length) {
+      parts.push(
+        patches
+          .map((p) => {
+            const changes = Array.isArray(p.content.changes)
+              ? (p.content.changes as string[]).map((c) => `  - ${c}`).join('\n')
+              : '';
+            return `• **${p.title}**: ${p.summary}${changes ? `\n${changes}` : ''}`;
+          })
+          .join('\n\n'),
+      );
+    }
+    if (strategies.length) {
+      parts.push(
+        'Active verified strategies:',
+        ...strategies.map((s) => `• ${s.title}: ${s.summary}`),
+      );
+    }
 
     return {
       agentId: this.id,
-      content,
-      confidence: 0.9,
-      citations: this.toCitations(patches),
+      content: parts.join('\n'),
+      confidence: 0.88,
+      citations: this.toCitations([...patches, ...strategies]),
     };
   }
 }

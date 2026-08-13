@@ -37,7 +37,7 @@ create table public.knowledge_entries (
   id uuid primary key default gen_random_uuid(),
   game_id uuid not null references public.games (id) on delete cascade,
   category text not null
-    check (category in ('item', 'weapon', 'boss', 'recipe', 'location', 'patch', 'enemy', 'mechanic')),
+    check (category in ('item', 'weapon', 'equipment', 'boss', 'recipe', 'location', 'patch', 'enemy', 'mechanic', 'strategy')),
   slug text not null,
   title text not null,
   summary text not null default '',

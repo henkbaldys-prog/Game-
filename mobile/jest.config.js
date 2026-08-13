@@ -10,6 +10,7 @@ module.exports = {
         tsconfig: {
           module: 'commonjs',
           esModuleInterop: true,
+          resolveJsonModule: true,
           strict: true,
           jsx: 'react-jsx',
           types: ['jest', 'node'],
