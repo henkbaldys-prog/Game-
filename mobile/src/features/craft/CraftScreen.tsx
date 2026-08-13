@@ -93,7 +93,10 @@ export function CraftScreen() {
           onPress={optimize}
         >
           {loading ? (
-            <ActivityIndicator color={colors.bg} />
+            <View style={styles.busyRow}>
+              <ActivityIndicator color={colors.bg} />
+              <Text style={styles.busyText}>Calculating best path…</Text>
+            </View>
           ) : (
             <Text style={styles.ctaText}>Optimize craft path</Text>
           )}
@@ -157,6 +160,16 @@ const styles = StyleSheet.create({
     fontFamily: typography.bodyBold,
     color: colors.bg,
     fontSize: 17,
+  },
+  busyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  busyText: {
+    fontFamily: typography.bodyBold,
+    color: colors.bg,
+    fontSize: 15,
   },
   error: { color: colors.danger, fontFamily: typography.body },
   placeholder: {

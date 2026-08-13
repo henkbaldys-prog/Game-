@@ -21,6 +21,7 @@ export function useCoachChat(mode: ToolMode = 'coach') {
   const [conversation, setConversation] = useState<ConversationRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const cancelRef = useRef({ cancelled: false });
 
@@ -144,12 +145,14 @@ export function useCoachChat(mode: ToolMode = 'coach') {
         await persist(finalMessages, result.sessionPatch);
 
         if (voiceEnabled) {
-          speak(assembled || result.content);
+          setSpeaking(true);
+          speak(assembled || result.content, () => setSpeaking(false));
         }
       } catch (e) {
         const message = e instanceof Error ? e.message : 'Coach failed to respond';
         setError(message);
         setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        setSpeaking(false);
       } finally {
         setSending(false);
       }
@@ -168,6 +171,7 @@ export function useCoachChat(mode: ToolMode = 'coach') {
 
   const clearSession = useCallback(async () => {
     stopSpeaking();
+    setSpeaking(false);
     const userId = user?.id ?? 'demo-user';
     const fresh = emptyConversation(userId, activeGameSlug, mode);
     setConversation(fresh);
@@ -178,12 +182,14 @@ export function useCoachChat(mode: ToolMode = 'coach') {
   const interrupt = useCallback(() => {
     cancelRef.current.cancelled = true;
     stopSpeaking();
+    setSpeaking(false);
   }, []);
 
   return {
     messages,
     loading,
     sending,
+    speaking,
     error,
     sendMessage,
     clearSession,

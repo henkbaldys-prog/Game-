@@ -97,7 +97,10 @@ export function AnalyzerScreen() {
           onPress={analyze}
         >
           {loading ? (
-            <ActivityIndicator color={colors.bg} />
+            <View style={styles.analyzing}>
+              <Text style={styles.analyzingLabel}>Scanning screenshot…</Text>
+              <ActivityIndicator color={colors.bg} />
+            </View>
           ) : (
             <Text style={styles.ctaText}>Analyze screenshot</Text>
           )}
@@ -185,6 +188,16 @@ const styles = StyleSheet.create({
     color: colors.bg,
     fontSize: 17,
     letterSpacing: 0.4,
+  },
+  analyzing: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  analyzingLabel: {
+    fontFamily: typography.bodyBold,
+    color: colors.bg,
+    fontSize: 15,
   },
   result: { gap: spacing.sm },
   summary: { fontSize: 18 },

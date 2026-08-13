@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, spacing, typography } from '../../theme/tokens';
 
 type Props = {
@@ -9,12 +10,17 @@ type Props = {
 };
 
 export function AppHeader({ title, onMenuPress, rightSlot }: Props) {
+  const insets = useSafeAreaInsets();
+
   return (
-    <View style={styles.header}>
+    <View style={[styles.header, { paddingTop: insets.top + 6 }]}>
       <Pressable onPress={onMenuPress} hitSlop={12} style={styles.iconBtn}>
-        <Ionicons name="menu" size={26} color={colors.cyan} />
+        <Ionicons name="menu" size={24} color={colors.cyan} />
       </Pressable>
-      <Text style={styles.title}>{title}</Text>
+      <View style={styles.center}>
+        <View style={styles.liveDot} />
+        <Text style={styles.title}>{title}</Text>
+      </View>
       <View style={styles.right}>{rightSlot ?? <View style={{ width: 26 }} />}</View>
     </View>
   );
@@ -22,12 +28,12 @@ export function AppHeader({ title, onMenuPress, rightSlot }: Props) {
 
 const styles = StyleSheet.create({
   header: {
-    height: 56,
+    paddingBottom: 10,
     paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: 1,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
   iconBtn: {
@@ -36,11 +42,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  center: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  liveDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.cyan,
+  },
   title: {
     fontFamily: typography.brand,
     color: colors.text,
-    fontSize: 16,
-    letterSpacing: 1.2,
+    fontSize: 14,
+    letterSpacing: 1.6,
     textTransform: 'uppercase',
   },
   right: {
