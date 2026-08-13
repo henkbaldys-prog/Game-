@@ -1,0 +1,60 @@
+{
+  "expo": {
+    "name": "Game AI Coach",
+    "slug": "game-ai-coach",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "scheme": "gameaicoach",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#05080F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.gameaicoach.app",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "Game AI Coach needs the microphone for voice coaching.",
+        "NSSpeechRecognitionUsageDescription": "Game AI Coach uses speech recognition for hands-free coaching.",
+        "NSPhotoLibraryUsageDescription": "Game AI Coach needs photo access to analyze game screenshots."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#05080F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "package": "com.gameaicoach.app",
+      "permissions": [
+        "RECORD_AUDIO",
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Game AI Coach to analyze your game screenshots."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "demoMode": true
+    }
+  }
+}
