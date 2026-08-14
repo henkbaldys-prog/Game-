@@ -1,0 +1,112 @@
+[
+  {
+    "id": "wd-strat-iron-hounds",
+    "domain": "strategies",
+    "slug": "iron-hounds-clear",
+    "name": "Iron Hounds Clear",
+    "summary": "Verified approach for Iron Hounds: armor break first, then controlled mid-range DPS.",
+    "context": "boss",
+    "relatedSlugs": ["iron-hounds", "breach-marksman", "shatter-shotgun", "ap-rounds-craft"],
+    "steps": [
+      "Enter Relay Ruins with AP rounds stocked",
+      "Break plates with Breach Marksman or explosive-tip Shatter Shotgun",
+      "Use cover between lunges",
+      "Commit DPS only after plates shatter"
+    ],
+    "avoid": [
+      "Prolonged mid-range trades while plates are up",
+      "Relying on Razor SMG as primary vs full armor"
+    ],
+    "prerequisites": ["ap-rounds", "mid-range primary"],
+    "tags": ["strategy", "boss", "iron-hounds"],
+    "verification": "verified",
+    "source": "wardogs-tactics",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-strat-scrap-farm",
+    "domain": "strategies",
+    "slug": "scrapyard-night-farm",
+    "name": "Scrapyard Night Farm",
+    "summary": "Efficient night loop on Scrapyard Ridge for scrap alloy and primer caps.",
+    "context": "farming",
+    "relatedSlugs": ["scrapyard-ridge", "trail-boots", "field-pack"],
+    "steps": [
+      "Run at night for improved rare chance",
+      "North ridge → junk piles → relay extract",
+      "Clear scavengers before looting",
+      "Save plated patrol fights for AP ammo, not SMG spray"
+    ],
+    "avoid": ["Daytime-only loops if farming primer caps", "Overfilling pack before extract"],
+    "tags": ["strategy", "farming", "scrapyard"],
+    "verification": "verified",
+    "source": "wardogs-tactics",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-strat-loadout-armor",
+    "domain": "strategies",
+    "slug": "anti-armor-loadout",
+    "name": "Anti-Armor Loadout",
+    "summary": "Verified loadout pattern for plated content: AP primary, close secondary, plated chest optional.",
+    "context": "loadout",
+    "relatedSlugs": ["breach-marksman", "razor-smg", "plated-chest", "grip-gloves"],
+    "steps": [
+      "Primary: Breach Marksman with AP rounds",
+      "Secondary: Razor SMG only for unarmored clears",
+      "Gloves: Grip Gloves for ADS stability",
+      "Chest: Plated Chest Rig if surviving ballistic pressure"
+    ],
+    "avoid": ["Double close-range ballistic kit vs Iron Hounds"],
+    "tags": ["strategy", "loadout", "armor"],
+    "verification": "verified",
+    "source": "wardogs-tactics",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-strat-pulse-wait",
+    "domain": "strategies",
+    "slug": "wait-for-pulse-carbine",
+    "name": "Wait for Pulse Carbine",
+    "summary": "Do not sink rare frames into weak interim SMG crafts when Pulse Carbine unlock is near.",
+    "context": "progression",
+    "relatedSlugs": ["pulse-carbine-frame", "ap-rounds-craft", "ember-canal"],
+    "steps": [
+      "Craft AP rounds while waiting on bench progression",
+      "Farm Ember Canal for one energy-core",
+      "Unlock Pulse Carbine Frame (~12 minutes from bench path)",
+      "Then invest scrap into the pulse craft"
+    ],
+    "avoid": ["Spending energy cores on early SMG frames"],
+    "prerequisites": ["field-bench"],
+    "tags": ["strategy", "progression", "crafting"],
+    "verification": "verified",
+    "source": "wardogs-tactics",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-strat-ash-wraith",
+    "domain": "strategies",
+    "slug": "ash-wraith-punish",
+    "name": "Ash Wraith Punish Windows",
+    "summary": "Verified aerial boss plan using shock/fire punish after dive recovery.",
+    "context": "boss",
+    "relatedSlugs": ["ash-wraith", "shock-injector", "pulse-carbine"],
+    "steps": [
+      "Strafe dive telegraphs",
+      "Use Shock Injector as it grounds",
+      "Dump Pulse Carbine burst in recovery window",
+      "Disengage during ash cloud blind"
+    ],
+    "avoid": ["Stacking heavy kinetic armor", "Chasing during blind cloud"],
+    "tags": ["strategy", "boss", "ash-wraith"],
+    "verification": "verified",
+    "source": "wardogs-tactics",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  }
+]

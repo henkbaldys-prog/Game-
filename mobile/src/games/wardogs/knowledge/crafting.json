@@ -1,0 +1,108 @@
+[
+  {
+    "id": "wd-craft-ap-rounds",
+    "domain": "crafting",
+    "slug": "ap-rounds-craft",
+    "name": "AP Rounds",
+    "summary": "Craft armor-piercing ammo from scrap alloy and primer caps at the field bench.",
+    "station": "field-bench",
+    "inputs": [
+      { "itemSlug": "scrap-alloy", "qty": 4 },
+      { "itemSlug": "primer-caps", "qty": 2 }
+    ],
+    "output": { "itemSlug": "ap-rounds", "qty": 20 },
+    "unlockMinutesFromBench": 0,
+    "efficiencyNotes": [
+      "Highest priority early craft for plated content",
+      "Farm materials at Scrapyard Ridge"
+    ],
+    "doNotWasteOn": ["crafting excess light SMG ammo before boss pulls"],
+    "tags": ["crafting", "ammo", "armor-piercing"],
+    "verification": "verified",
+    "source": "wardogs-crafting",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-craft-pulse-frame",
+    "domain": "crafting",
+    "slug": "pulse-carbine-frame",
+    "name": "Pulse Carbine Frame",
+    "summary": "Stronger mid-game weapon craft. Often better to wait ~12 minutes than craft an interim SMG upgrade.",
+    "station": "field-bench",
+    "inputs": [
+      { "itemSlug": "scrap-alloy", "qty": 12 },
+      { "itemSlug": "energy-core", "qty": 1 }
+    ],
+    "output": { "itemSlug": "pulse-carbine", "qty": 1 },
+    "unlockMinutesFromBench": 12,
+    "efficiencyNotes": [
+      "Do not craft weak interim weapons if this unlock is near",
+      "Farm energy-core at Ember Canal"
+    ],
+    "doNotWasteOn": ["early SMG frame upgrades", "spending energy cores elsewhere"],
+    "tags": ["crafting", "weapon", "midgame"],
+    "verification": "verified",
+    "source": "wardogs-crafting",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-craft-explosive-tip",
+    "domain": "crafting",
+    "slug": "explosive-tip-craft",
+    "name": "Explosive Tip Shells",
+    "summary": "Shotgun ammo mod that improves armor stagger. Craft at field bench.",
+    "station": "field-bench",
+    "inputs": [
+      { "itemSlug": "shell", "qty": 10 },
+      { "itemSlug": "plated-fragment", "qty": 1 }
+    ],
+    "output": { "itemSlug": "explosive-tip-shells", "qty": 10 },
+    "unlockMinutesFromBench": 6,
+    "efficiencyNotes": ["Useful for Iron Hounds plate stagger with Shatter Shotgun"],
+    "doNotWasteOn": ["crafting before you own Shatter Shotgun"],
+    "tags": ["crafting", "ammo", "shotgun"],
+    "verification": "verified",
+    "source": "wardogs-crafting",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-craft-shock-gel-charge",
+    "domain": "crafting",
+    "slug": "shock-gel-charge",
+    "name": "Shock Gel Charge",
+    "summary": "Refill craft for Shock Injector using shock-gel from Ember Canal.",
+    "station": "field-bench",
+    "inputs": [
+      { "itemSlug": "shock-gel", "qty": 2 },
+      { "itemSlug": "scrap-alloy", "qty": 1 }
+    ],
+    "output": { "itemSlug": "shock-injector-charge", "qty": 1 },
+    "efficiencyNotes": ["Craft only when planning Ash Wraith or Ember Canal pushes"],
+    "doNotWasteOn": ["stockpiling charges with no shock weapon/utility"],
+    "tags": ["crafting", "utility", "shock"],
+    "verification": "verified",
+    "source": "wardogs-crafting",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-craft-unverified-mythic",
+    "domain": "crafting",
+    "slug": "mythic-frame-rumor",
+    "name": "Mythic Frame (Unverified)",
+    "summary": "Community rumor only. Not confirmed in official crafting data.",
+    "station": "unknown",
+    "inputs": [{ "itemSlug": "unknown", "qty": 1 }],
+    "output": { "itemSlug": "unknown", "qty": 1 },
+    "efficiencyNotes": [],
+    "doNotWasteOn": [],
+    "tags": ["crafting", "rumor"],
+    "verification": "unverified",
+    "source": "community-rumor",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  }
+]
