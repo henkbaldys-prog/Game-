@@ -1,0 +1,85 @@
+[
+  {
+    "id": "wd-map-scrapyard-ridge",
+    "domain": "maps",
+    "slug": "scrapyard-ridge",
+    "name": "Scrapyard Ridge",
+    "summary": "Best early farm for scrap alloy and primer caps. Night runs increase rare drop chance.",
+    "region": "Northern Wastes",
+    "threat": "medium",
+    "resources": ["scrap-alloy", "primer-caps"],
+    "bestTime": "night",
+    "routes": [
+      "North ridge → junk piles → extract at relay",
+      "West trench loop for armored-patrol denser scrap"
+    ],
+    "enemiesCommon": ["scrap-scavenger", "armored-patrol"],
+    "extractTips": ["Use Trail Boots for quieter night extract", "Clear scavengers before looting piles"],
+    "tags": ["map", "farming", "resources", "early"],
+    "verification": "verified",
+    "source": "wardogs-map",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-map-ember-canal",
+    "domain": "maps",
+    "slug": "ember-canal",
+    "name": "Ember Canal",
+    "summary": "High-threat energy farm. Good energy-core route for Pulse Carbine progression.",
+    "region": "Ash Belt",
+    "threat": "high",
+    "resources": ["energy-core", "shock-gel"],
+    "bestTime": "dusk",
+    "routes": [
+      "Canal mouth → mist bridges → upper pump house extract"
+    ],
+    "enemiesCommon": ["ember-stalker"],
+    "extractTips": ["Bring shock tools", "Do not linger in mist pockets"],
+    "tags": ["map", "farming", "energy", "midgame"],
+    "verification": "verified",
+    "source": "wardogs-map",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-map-relay-ruins",
+    "domain": "maps",
+    "slug": "relay-ruins",
+    "name": "Relay Ruins",
+    "summary": "Mid-threat ruins with mixed loot and Iron Hounds approach corridors.",
+    "region": "Broken Grid",
+    "threat": "high",
+    "resources": ["plated-fragment", "ap-component"],
+    "bestTime": "day",
+    "routes": [
+      "South gate → antenna hall → west scaffold extract"
+    ],
+    "enemiesCommon": ["armored-patrol", "iron-hounds"],
+    "extractTips": ["Pre-stock AP rounds before boss pull"],
+    "tags": ["map", "boss-approach", "midgame"],
+    "verification": "verified",
+    "source": "wardogs-map",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  },
+  {
+    "id": "wd-map-quiet-docks",
+    "domain": "maps",
+    "slug": "quiet-docks",
+    "name": "Quiet Docks",
+    "summary": "Low-threat starter shoreline for learning extracts and basic scrap pickup.",
+    "region": "Coastal Fringe",
+    "threat": "low",
+    "resources": ["scrap-alloy"],
+    "bestTime": "day",
+    "routes": ["Pier line → warehouse → boat extract"],
+    "enemiesCommon": ["scrap-scavenger"],
+    "extractTips": ["Safe for new players practicing extract timing"],
+    "tags": ["map", "starter", "low-threat"],
+    "verification": "verified",
+    "source": "wardogs-map",
+    "gameVersion": "1.2.0",
+    "updatedAt": "2026-08-01"
+  }
+]

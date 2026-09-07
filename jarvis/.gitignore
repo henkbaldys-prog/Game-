@@ -1,0 +1,12 @@
+# Local secrets — never commit
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+data/
+dist/
+*.egg-info/
+node_modules/
+.DS_Store

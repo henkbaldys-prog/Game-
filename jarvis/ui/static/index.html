@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS — Free Local Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="pulse" id="statusDot"></div>
+        <div>
+          <h1>JARVIS</h1>
+          <p id="statusText">booting…</p>
+        </div>
+      </div>
+      <p class="badge">€0 Stack · lokaler PC-Zugriff</p>
+      <section>
+        <h2>Agents</h2>
+        <ul id="agentList"></ul>
+      </section>
+      <section>
+        <h2>Tools</h2>
+        <ul id="toolList"></ul>
+      </section>
+      <section>
+        <h2>Approvals</h2>
+        <ul id="approvalList"></ul>
+      </section>
+      <section>
+        <h2>Tasks</h2>
+        <ul id="taskList"></ul>
+      </section>
+      <section>
+        <h2>Live</h2>
+        <ul id="eventList" class="events"></ul>
+      </section>
+    </aside>
+    <main>
+      <header>
+        <h2>Chat</h2>
+        <div class="header-actions">
+          <label class="voice-toggle"><input type="checkbox" id="speakToggle" checked /> Voice Out</label>
+          <span class="hint" id="computerHint">Computer: …</span>
+        </div>
+      </header>
+      <div id="chat" class="chat"></div>
+      <form id="form" class="composer">
+        <button type="button" id="micBtn" class="mic" title="Mikrofon (kostenlose Browser-Spracherkennung)">MIC</button>
+        <input id="input" autocomplete="off" placeholder="Jarvis, recherchiere Kunden / öffne Browser / analysiere Website…" />
+        <button type="submit">Senden</button>
+      </form>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
