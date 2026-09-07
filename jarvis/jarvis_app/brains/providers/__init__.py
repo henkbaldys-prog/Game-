@@ -11,12 +11,21 @@ def build_provider(settings: Settings | None = None) -> LLMProvider:
     settings = settings or get_settings()
     name = (settings.jarvis_llm_provider or "mock").strip().lower()
 
-    if name in {"mock", "demo", "local-mock"}:
+    if name in {"mock", "demo", "local-mock", "free"}:
         return MockProvider()
+
+    if name in {"ollama", "local"}:
+        # Ollama speaks OpenAI-compatible API, no paid key
+        return OpenAICompatibleProvider(
+            api_key="ollama",
+            base_url=settings.ollama_base_url,
+            default_model=settings.ollama_model or settings.jarvis_llm_model,
+            provider_label="ollama",
+        )
 
     if name in {"hermes", "nous", "nous-hermes"}:
         return HermesProvider(
-            api_key=settings.hermes_api_key,
+            api_key=settings.hermes_api_key or "hermes-local",
             base_url=settings.hermes_base_url,
             default_model=settings.hermes_model or settings.jarvis_llm_model,
         )
@@ -29,7 +38,7 @@ def build_provider(settings: Settings | None = None) -> LLMProvider:
             provider_label="premium",
         )
 
-    if name in {"openai", "openai_compatible", "openrouter", "groq", "ollama"}:
+    if name in {"openai", "openai_compatible", "openrouter", "groq"}:
         return OpenAICompatibleProvider(
             api_key=settings.openai_api_key,
             base_url=settings.openai_base_url,
@@ -39,7 +48,7 @@ def build_provider(settings: Settings | None = None) -> LLMProvider:
 
     raise ValueError(
         f"Unknown JARVIS_LLM_PROVIDER={settings.jarvis_llm_provider!r}. "
-        "Use: mock | hermes | openai_compatible | premium"
+        "Free options: mock | ollama"
     )
 
 

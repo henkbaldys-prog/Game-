@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from jarvis_app.agents.base import AgentId, BaseAgent
 from jarvis_app.agents.general import GeneralAgent
+from jarvis_app.agents.specialists import build_specialists
 from jarvis_app.brains.providers.base import LLMProvider
+from jarvis_app.tools.manager import ToolManager
 
 
 class AgentRegistry:
@@ -29,8 +31,12 @@ class AgentRegistry:
         ]
 
 
-def build_default_registry(llm: LLMProvider) -> AgentRegistry:
+def build_default_registry(llm: LLMProvider, tools: ToolManager | None = None) -> AgentRegistry:
+    from jarvis_app.tools.builtin import build_tool_manager
+
+    tools = tools or build_tool_manager()
     registry = AgentRegistry()
     registry.register(GeneralAgent(llm))
-    # Phase 2+ specialists register here without changing orchestrator wiring.
+    for agent in build_specialists(llm, tools):
+        registry.register(agent)
     return registry

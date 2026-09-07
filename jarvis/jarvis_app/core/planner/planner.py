@@ -35,31 +35,66 @@ class TaskPlan:
 
 
 class TaskPlanner:
-    """Phase-1 planner: creates a simple executable plan (expandable later)."""
+    """Builds parallelizable multi-agent plans from natural language goals."""
 
     def plan(self, goal: str) -> TaskPlan:
         lower = goal.lower()
         subtasks: list[SubTask] = []
 
-        # Always start with understanding via general agent
         understand_id = str(uuid4())
         subtasks.append(
             SubTask(
                 id=understand_id,
-                title="Aufgabe verstehen und Antwort/Plan formulieren",
+                title="Aufgabe verstehen",
                 agent_id=AgentId.GENERAL,
             )
         )
 
-        # Hint future parallel specialists without requiring them yet
-        if any(k in lower for k in ("recherch", "research", "kunden", "leads", "website")):
+        parallel_ids: list[str] = []
+
+        def add(title: str, agent: AgentId, deps: list[str] | None = None) -> str:
+            sid = str(uuid4())
             subtasks.append(
-                SubTask(
-                    id=str(uuid4()),
-                    title="[Geplant Phase 2] Research Agent — Quellen sammeln",
-                    agent_id=AgentId.GENERAL,
-                    depends_on=[understand_id],
-                )
+                SubTask(id=sid, title=title, agent_id=agent, depends_on=deps or [understand_id])
+            )
+            return sid
+
+        wants_research = any(
+            k in lower for k in ("recherch", "research", "suche", "kunden", "lead", "competitor", "analyse")
+        )
+        wants_browser = any(k in lower for k in ("website", "webseite", "http://", "https://", "browser"))
+        wants_code = any(k in lower for k in ("code", "bug", "repo", "python", "typescript", "programmier"))
+        wants_write = any(
+            k in lower for k in ("schreib", "email", "e-mail", "nachricht", "message", "text", "angebot")
+        )
+        wants_business = any(k in lower for k in ("business", "sales", "marketing", "kunde", "umsatz"))
+        wants_social = any(k in lower for k in ("social", "instagram", "tiktok", "linkedin", "content"))
+        wants_computer = any(
+            k in lower
+            for k in ("öffne", "open ", "screenshot", "klick", "maus", "tastatur", "computer", "programm")
+        )
+
+        if wants_research or wants_business:
+            parallel_ids.append(add("Research Agent — Informationen sammeln", AgentId.RESEARCH))
+        if wants_browser:
+            parallel_ids.append(add("Browser Agent — Seiten analysieren", AgentId.BROWSER))
+        if wants_business:
+            parallel_ids.append(add("Business Agent — Geschäftsanalyse", AgentId.BUSINESS))
+        if wants_social:
+            parallel_ids.append(add("Social Agent — Content/Performance", AgentId.SOCIAL))
+        if wants_code:
+            parallel_ids.append(add("Coding Agent — Code/Repo prüfen", AgentId.CODING))
+        if wants_computer:
+            parallel_ids.append(add("Computer Agent — PC-Aktion", AgentId.COMPUTER))
+        if wants_write or wants_business or wants_research:
+            deps = parallel_ids[:1] if parallel_ids else [understand_id]
+            parallel_ids.append(add("Writer Agent — Texte erstellen", AgentId.WRITER, deps=deps))
+
+        if len(subtasks) > 1:
+            add(
+                "Verifier — Ergebnis prüfen",
+                AgentId.VERIFIER,
+                deps=parallel_ids or [understand_id],
             )
 
         return TaskPlan(id=str(uuid4()), goal=goal, subtasks=subtasks)

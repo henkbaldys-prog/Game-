@@ -1,9 +1,7 @@
-"""Tool manager stub — full tool registry in Phase 3."""
-
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Callable, Awaitable
+from typing import Any, Awaitable, Callable
 
 from jarvis_app.security.permissions import RiskLevel
 
@@ -26,8 +24,24 @@ class ToolManager:
     def register(self, tool: ToolSpec) -> None:
         self._tools[tool.name] = tool
 
-    def list(self) -> list[ToolSpec]:
-        return list(self._tools.values())
+    def list(self) -> list[dict[str, Any]]:
+        return [
+            {
+                "name": t.name,
+                "description": t.description,
+                "risk": t.risk.value,
+                "permissions": t.permissions,
+            }
+            for t in self._tools.values()
+        ]
 
     def get(self, name: str) -> ToolSpec:
+        if name not in self._tools:
+            raise KeyError(name)
         return self._tools[name]
+
+    async def call(self, name: str, **kwargs: Any) -> Any:
+        tool = self.get(name)
+        if not tool.handler:
+            raise RuntimeError(f"Tool has no handler: {name}")
+        return await tool.handler(**kwargs)
