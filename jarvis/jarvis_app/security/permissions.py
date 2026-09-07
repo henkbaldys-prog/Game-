@@ -31,6 +31,13 @@ class ApprovalRequest:
     detail: str
     created_at: str
     status: str = "pending"
+    replay: dict[str, Any] | None = None  # {"tool": name, "args": {...}}
+
+
+@dataclass
+class EnsureResult:
+    allowed: bool
+    request_id: str | None = None
 
 
 @dataclass
@@ -67,10 +74,14 @@ class ApprovalGate:
                 "detail": r.detail,
                 "created_at": r.created_at,
                 "status": r.status,
+                "has_replay": bool(r.replay),
             }
             for r in self.pending.values()
             if r.status == "pending"
         ]
+
+    def get_request(self, request_id: str) -> ApprovalRequest | None:
+        return self.pending.get(request_id)
 
     def approve(self, request_id: str) -> bool:
         req = self.pending.get(request_id)
@@ -94,30 +105,32 @@ class ApprovalGate:
         risk: RiskLevel,
         detail: str,
         token: str | None = None,
-    ) -> bool:
+        replay: dict[str, Any] | None = None,
+    ) -> EnsureResult:
         if token and token in self.approved_tokens:
-            return True
+            return EnsureResult(True, token)
 
         if risk == RiskLevel.LOW and self.auto_approve_low:
-            return True
+            return EnsureResult(True)
 
         if risk == RiskLevel.MEDIUM and self.auto_approve_low and action not in HIGH_RISK_ACTIONS:
-            return True
+            return EnsureResult(True)
 
         if risk == RiskLevel.HIGH or action in HIGH_RISK_ACTIONS:
             req_id = token or secrets.token_hex(8)
             if req_id in self.approved_tokens:
-                return True
+                return EnsureResult(True, req_id)
             self.pending[req_id] = ApprovalRequest(
                 id=req_id,
                 action=action,
                 risk=risk,
                 detail=detail,
                 created_at=datetime.now(timezone.utc).isoformat(),
+                replay=replay,
             )
-            return False
+            return EnsureResult(False, req_id)
 
-        return True
+        return EnsureResult(True)
 
 
 def requires_approval(action: str, risk: RiskLevel) -> bool:

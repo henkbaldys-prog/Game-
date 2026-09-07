@@ -18,12 +18,12 @@ from jarvis_app.tools.manager import ToolManager, ToolSpec
 
 async def web_search(query: str, limit: int = 5) -> dict[str, Any]:
     try:
-        from duckduckgo_search import DDGS
+        from ddgs import DDGS  # type: ignore
     except ImportError:
         try:
-            from ddgs import DDGS  # type: ignore
+            from duckduckgo_search import DDGS
         except ImportError:
-            return {"ok": False, "error": "duckduckgo-search/ddgs not installed", "results": []}
+            return {"ok": False, "error": "ddgs/duckduckgo-search not installed", "results": []}
 
     def _run() -> list[dict[str, str]]:
         with DDGS() as ddgs:
@@ -83,14 +83,21 @@ async def read_file(path: str, max_bytes: int = 200_000) -> dict[str, Any]:
 
 async def write_file(path: str, content: str, approval_token: str | None = None) -> dict[str, Any]:
     gate = ApprovalGate.get()
-    allowed = await gate.ensure(
+    decision = await gate.ensure(
         action="write_file",
         risk=RiskLevel.MEDIUM,
         detail=f"Write file {path}",
         token=approval_token,
+        replay={"tool": "write_file", "args": {"path": path, "content": content}},
     )
-    if not allowed:
-        return {"ok": False, "needs_approval": True, "action": "write_file", "path": path}
+    if not decision.allowed:
+        return {
+            "ok": False,
+            "needs_approval": True,
+            "request_id": decision.request_id,
+            "action": "write_file",
+            "path": path,
+        }
     p = _safe_path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     await asyncio.to_thread(p.write_text, content, encoding="utf-8")
@@ -114,14 +121,21 @@ async def list_dir(path: str = ".") -> dict[str, Any]:
 
 async def delete_file(path: str, approval_token: str | None = None) -> dict[str, Any]:
     gate = ApprovalGate.get()
-    allowed = await gate.ensure(
+    decision = await gate.ensure(
         action="delete_files",
         risk=RiskLevel.HIGH,
         detail=f"DELETE {path}",
         token=approval_token,
+        replay={"tool": "delete_file", "args": {"path": path}},
     )
-    if not allowed:
-        return {"ok": False, "needs_approval": True, "action": "delete_files", "path": path}
+    if not decision.allowed:
+        return {
+            "ok": False,
+            "needs_approval": True,
+            "request_id": decision.request_id,
+            "action": "delete_files",
+            "path": path,
+        }
     p = _safe_path(path)
     if not p.exists():
         return {"ok": False, "error": "Not found"}
@@ -141,15 +155,24 @@ DANGEROUS = re.compile(
 
 async def run_terminal(command: str, approval_token: str | None = None) -> dict[str, Any]:
     risk = RiskLevel.HIGH if DANGEROUS.search(command) else RiskLevel.MEDIUM
+    action = "terminal_dangerous" if risk == RiskLevel.HIGH else "terminal"
     gate = ApprovalGate.get()
-    allowed = await gate.ensure(
-        action="terminal",
+    decision = await gate.ensure(
+        action=action,
         risk=risk,
         detail=command,
         token=approval_token,
+        replay={"tool": "run_terminal", "args": {"command": command}},
     )
-    if not allowed:
-        return {"ok": False, "needs_approval": True, "action": "terminal", "command": command, "risk": risk.value}
+    if not decision.allowed:
+        return {
+            "ok": False,
+            "needs_approval": True,
+            "request_id": decision.request_id,
+            "action": action,
+            "command": command,
+            "risk": risk.value,
+        }
 
     proc = await asyncio.create_subprocess_shell(
         command,
@@ -224,14 +247,15 @@ class ComputerControl:
 
     async def type_text(self, text: str, approval_token: str | None = None) -> dict[str, Any]:
         gate = ApprovalGate.get()
-        allowed = await gate.ensure(
+        decision = await gate.ensure(
             action="keyboard",
             risk=RiskLevel.MEDIUM,
             detail=f"Type {len(text)} chars",
             token=approval_token,
+            replay={"tool": "type_text", "args": {"text": text}},
         )
-        if not allowed:
-            return {"ok": False, "needs_approval": True, "action": "keyboard"}
+        if not decision.allowed:
+            return {"ok": False, "needs_approval": True, "request_id": decision.request_id, "action": "keyboard"}
         if not self.available():
             return {
                 "ok": False,
@@ -260,14 +284,15 @@ class ComputerControl:
 
     async def press_key(self, key: str, approval_token: str | None = None) -> dict[str, Any]:
         gate = ApprovalGate.get()
-        allowed = await gate.ensure(
+        decision = await gate.ensure(
             action="keyboard",
             risk=RiskLevel.MEDIUM,
             detail=f"Press key {key}",
             token=approval_token,
+            replay={"tool": "press_key", "args": {"key": key}},
         )
-        if not allowed:
-            return {"ok": False, "needs_approval": True, "action": "keyboard"}
+        if not decision.allowed:
+            return {"ok": False, "needs_approval": True, "request_id": decision.request_id, "action": "keyboard"}
         if not self.available():
             return {"ok": False, "error": "No display", "simulated": True, "key": key}
 
@@ -285,14 +310,15 @@ class ComputerControl:
     async def hotkey(self, *keys: str, approval_token: str | None = None) -> dict[str, Any]:
         key_list = [k for k in keys if k]
         gate = ApprovalGate.get()
-        allowed = await gate.ensure(
+        decision = await gate.ensure(
             action="keyboard",
             risk=RiskLevel.MEDIUM,
             detail=f"Hotkey {'+'.join(key_list)}",
             token=approval_token,
+            replay={"tool": "hotkey", "args": {"keys": " ".join(key_list)}},
         )
-        if not allowed:
-            return {"ok": False, "needs_approval": True, "action": "keyboard"}
+        if not decision.allowed:
+            return {"ok": False, "needs_approval": True, "request_id": decision.request_id, "action": "keyboard"}
         if not self.available():
             return {"ok": False, "error": "No display", "simulated": True, "keys": key_list}
 
@@ -309,14 +335,15 @@ class ComputerControl:
 
     async def move_mouse(self, x: int, y: int, approval_token: str | None = None) -> dict[str, Any]:
         gate = ApprovalGate.get()
-        allowed = await gate.ensure(
+        decision = await gate.ensure(
             action="mouse",
             risk=RiskLevel.MEDIUM,
             detail=f"Move mouse ({x},{y})",
             token=approval_token,
+            replay={"tool": "move_mouse", "args": {"x": x, "y": y}},
         )
-        if not allowed:
-            return {"ok": False, "needs_approval": True, "action": "mouse"}
+        if not decision.allowed:
+            return {"ok": False, "needs_approval": True, "request_id": decision.request_id, "action": "mouse"}
         if not self.available():
             return {"ok": False, "error": "No display", "simulated": True, "x": x, "y": y}
 
@@ -340,14 +367,15 @@ class ComputerControl:
         approval_token: str | None = None,
     ) -> dict[str, Any]:
         gate = ApprovalGate.get()
-        allowed = await gate.ensure(
+        decision = await gate.ensure(
             action="mouse",
             risk=RiskLevel.MEDIUM,
             detail=f"Click ({x},{y}) {button} x{clicks}",
             token=approval_token,
+            replay={"tool": "click", "args": {"x": x, "y": y, "button": button, "clicks": clicks}},
         )
-        if not allowed:
-            return {"ok": False, "needs_approval": True, "action": "mouse"}
+        if not decision.allowed:
+            return {"ok": False, "needs_approval": True, "request_id": decision.request_id, "action": "mouse"}
         if not self.available():
             return {"ok": False, "error": "No display / pyautogui unavailable", "simulated": True, "x": x, "y": y}
 
@@ -364,14 +392,15 @@ class ComputerControl:
 
     async def scroll(self, clicks: int = -3, approval_token: str | None = None) -> dict[str, Any]:
         gate = ApprovalGate.get()
-        allowed = await gate.ensure(
+        decision = await gate.ensure(
             action="mouse",
             risk=RiskLevel.MEDIUM,
             detail=f"Scroll {clicks}",
             token=approval_token,
+            replay={"tool": "scroll", "args": {"clicks": clicks}},
         )
-        if not allowed:
-            return {"ok": False, "needs_approval": True, "action": "mouse"}
+        if not decision.allowed:
+            return {"ok": False, "needs_approval": True, "request_id": decision.request_id, "action": "mouse"}
         if not self.available():
             return {"ok": False, "error": "No display", "simulated": True, "clicks": clicks}
 
@@ -385,7 +414,6 @@ class ComputerControl:
             return {"ok": True, "clicks": clicks}
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
-
     async def screenshot(self, path: str = "jarvis_screenshot.png") -> dict[str, Any]:
         if not self.available():
             return {"ok": False, "error": "No display for screenshot", "simulated": True}

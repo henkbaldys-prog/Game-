@@ -74,59 +74,60 @@ Config via `.env` + `settings.yaml`. Switch models in Settings without code chan
 
 **Hermes integration (current):** treat Hermes as an OpenAI-compatible upstream (`HERMES_BASE_URL` + key). Optional later: TUI gateway / ACP for deeper tool events.
 
-## Agents (Phase 1 stubs → full later)
+## Agents (ready — €0 free stack)
 
-| Agent | Phase |
-|-------|-------|
-| General / Concierge | 1 |
-| Research | 2 |
-| Coding | 2 |
-| Writer | 2 |
-| Browser | 2–3 |
-| Computer | 3 |
-| Business | 2 |
-| Social | 7 (+ Metricool tool) |
-| Verifier | 2 |
+| Agent | Status |
+|-------|--------|
+| General / Concierge | ready |
+| Research | ready (DuckDuckGo) |
+| Coding | ready (FS + terminal) |
+| Writer | ready |
+| Browser | ready (fetch_url / open_url) |
+| Computer | ready (pyautogui on local display) |
+| Business | ready |
+| Social | ready (Metricool optional later) |
+| Verifier | ready |
 
 ## Tools
 
-Registered in Tool Manager with: name, description, permissions, I/O schema, risk level.
+Registered in Tool Manager with: name, description, permissions, risk level.
 
-Agents only receive tools on their allowlist.
+Agents only receive tools on their allowlist. Direct execution: `POST /api/tools/run`.
 
 ## Computer Control
 
-Behind `ComputerControlProvider`:
+`ComputerControl` in `tools/builtin.py`:
 
-- **Stub** (CI / headless / cloud)
-- **Desktop** (later: pyautogui / platform native / optional Open-Interpreter-style loop)
+- Headless / no `DISPLAY` → `available() == false` (safe no-op / simulated)
+- Local desktop → open_app, open_url, type, press_key, hotkey, move_mouse, click, scroll, screenshot
+- HIGH-risk actions store a replay payload; UI **Allow** re-executes with approval token
 
 Never raw OS writes without permission checks.
 
 ## Voice
 
 ```
-VoiceProvider
-├── STT: Mock → faster-whisper (local) → optional cloud
-├── TTS: Mock → edge-tts / piper (local) → optional cloud
-└── WakeWord: optional openWakeWord / Porcupine-compatible interface
+Voice
+├── STT: Browser Web Speech (UI mic, €0) + optional Vosk hook
+├── TTS: edge-tts (default, €0) / mock
+└── WakeWord: text detector on transcript (`/api/wake/check`)
 ```
 
 ## Memory
 
-- **Short-term:** current conversation + active task context (SQLite / in-memory)
-- **Long-term:** curated facts, preferences, project notes (SQLite FTS5)
-- **Task memory:** durable task graph + status for crash resume
+- **Short-term:** current conversation + active task context (SQLite)
+- **Long-term:** curated facts / preferences (SQLite FTS5)
+- **Task memory:** durable task graph + status
 
 ## Security model
 
 | Risk | Policy |
 |------|--------|
-| LOW | Auto (read, search, open apps, calc) |
-| MEDIUM | Log + optional confirm |
-| HIGH | Explicit user approval before execute |
+| LOW | Auto (read, search, open apps) |
+| MEDIUM | Auto by default (logged); can tighten via env |
+| HIGH | Explicit user approval; approve auto-replays tool |
 
-High-risk examples: delete files, send messages, purchases, credential changes, system config.
+High-risk examples: delete files, dangerous shell (`rm -rf`, …), credential/system changes.
 
 ## Local vs API
 

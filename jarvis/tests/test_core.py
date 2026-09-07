@@ -52,10 +52,17 @@ async def test_high_risk_needs_approval():
     ApprovalGate.reset()
     gate = ApprovalGate.get()
     gate.require_high = True
-    ok = await gate.ensure(action="delete_files", risk=RiskLevel.HIGH, detail="rm test")
-    assert ok is False
+    decision = await gate.ensure(
+        action="delete_files",
+        risk=RiskLevel.HIGH,
+        detail="rm test",
+        replay={"tool": "delete_file", "args": {"path": "x.txt"}},
+    )
+    assert decision.allowed is False
+    assert decision.request_id
     pending = gate.list_pending()
     assert pending
+    assert pending[0]["has_replay"] is True
     assert gate.approve(pending[0]["id"]) is True
     ok2 = await gate.ensure(
         action="delete_files",
@@ -63,7 +70,24 @@ async def test_high_risk_needs_approval():
         detail="rm test",
         token=pending[0]["id"],
     )
-    assert ok2 is True
+    assert ok2.allowed is True
+
+
+@pytest.mark.asyncio
+async def test_approve_replays_delete(tmp_path):
+    settings = Settings(jarvis_data_dir=tmp_path / "data", jarvis_llm_provider="mock")
+    service = JarvisService(settings)
+    await service.startup()
+    target = tmp_path / "killme.txt"
+    target.write_text("x", encoding="utf-8")
+    # Workspace root is home by default — use absolute path
+    blocked = await service.tools.call("delete_file", path=str(target))
+    assert blocked["needs_approval"] is True
+    rid = blocked["request_id"]
+    out = await service.approve(rid)
+    assert out["ok"] is True
+    assert out["replay_result"]["ok"] is True
+    assert not target.exists()
 
 
 @pytest.mark.asyncio

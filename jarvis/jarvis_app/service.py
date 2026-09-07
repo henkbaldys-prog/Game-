@@ -115,8 +115,19 @@ class JarvisService:
         }
 
     async def approve(self, request_id: str) -> dict[str, Any]:
-        ok = ApprovalGate.get().approve(request_id)
-        return {"ok": ok, "pending": ApprovalGate.get().list_pending()}
+        gate = ApprovalGate.get()
+        req = gate.get_request(request_id)
+        replay = dict(req.replay) if req and req.replay else None
+        ok = gate.approve(request_id)
+        replay_result: Any = None
+        if ok and replay and replay.get("tool"):
+            args = dict(replay.get("args") or {})
+            args["approval_token"] = request_id
+            try:
+                replay_result = await self.tools.call(str(replay["tool"]), **args)
+            except Exception as exc:
+                replay_result = {"ok": False, "error": str(exc)}
+        return {"ok": ok, "pending": gate.list_pending(), "replay_result": replay_result}
 
     async def deny(self, request_id: str) -> dict[str, Any]:
         ok = ApprovalGate.get().deny(request_id)

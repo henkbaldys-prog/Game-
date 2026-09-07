@@ -39,11 +39,19 @@ async function refreshMeta() {
 
   document.querySelectorAll("#approvalList .approve").forEach((btn) => {
     btn.onclick = async () => {
-      await fetch("/api/approvals/approve", {
+      const res = await fetch("/api/approvals/approve", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ request_id: btn.dataset.id }),
-      });
+      }).then((r) => r.json());
+      if (res.replay_result) {
+        addBubble(
+          "ai",
+          res.replay_result.ok
+            ? `Freigabe ausgeführt: ${JSON.stringify(res.replay_result).slice(0, 240)}`
+            : `Freigabe ok, Ausführung: ${res.replay_result.error || JSON.stringify(res.replay_result).slice(0, 200)}`
+        );
+      }
       refreshMeta();
     };
   });
