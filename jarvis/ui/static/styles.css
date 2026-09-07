@@ -1,0 +1,64 @@
+:root {
+  --bg: #070b12;
+  --panel: #0e1624;
+  --line: rgba(94, 234, 212, 0.18);
+  --cyan: #5eead4;
+  --text: #e8eef8;
+  --muted: #8b9bb8;
+  --user: #16324a;
+  --ai: #101a2c;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(1200px 600px at 20% -10%, #12304755, transparent), var(--bg);
+  color: var(--text);
+}
+.app { display: grid; grid-template-columns: 300px 1fr; min-height: 100vh; }
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: rgba(8, 14, 24, 0.92);
+  padding: 20px;
+  overflow: auto;
+}
+.brand { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; }
+.brand h1 { margin: 0; letter-spacing: 0.16em; font-size: 18px; color: var(--cyan); }
+.brand p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+.pulse {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--cyan); box-shadow: 0 0 0 0 rgba(94,234,212,0.5);
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(94,234,212,0.45); }
+  70% { box-shadow: 0 0 0 12px rgba(94,234,212,0); }
+  100% { box-shadow: 0 0 0 0 rgba(94,234,212,0); }
+}
+h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--cyan); }
+ul { list-style: none; padding: 0; margin: 0 0 18px; }
+li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+li strong { color: var(--text); }
+.events li { font-size: 12px; }
+main { display: grid; grid-template-rows: auto 1fr auto; min-height: 100vh; }
+header { padding: 18px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: baseline; }
+header h2 { margin: 0; font-size: 16px; letter-spacing: 0.12em; }
+.hint { color: var(--muted); font-size: 12px; }
+.chat { padding: 24px; overflow: auto; display: flex; flex-direction: column; gap: 12px; }
+.bubble { max-width: 760px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); white-space: pre-wrap; line-height: 1.45; }
+.bubble.user { align-self: flex-end; background: var(--user); }
+.bubble.ai { align-self: flex-start; background: var(--ai); }
+.composer { display: flex; gap: 10px; padding: 16px 24px 24px; border-top: 1px solid var(--line); }
+.composer input {
+  flex: 1; height: 48px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); padding: 0 14px; font-size: 15px;
+}
+.composer button {
+  height: 48px; border: 0; border-radius: 12px; padding: 0 18px;
+  background: var(--cyan); color: #041016; font-weight: 700; cursor: pointer;
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}

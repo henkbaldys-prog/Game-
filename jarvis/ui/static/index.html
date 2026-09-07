@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="pulse" id="statusDot"></div>
+        <div>
+          <h1>JARVIS</h1>
+          <p id="statusText">booting…</p>
+        </div>
+      </div>
+      <section>
+        <h2>Agents</h2>
+        <ul id="agentList"></ul>
+      </section>
+      <section>
+        <h2>Tasks</h2>
+        <ul id="taskList"></ul>
+      </section>
+      <section>
+        <h2>Live</h2>
+        <ul id="eventList" class="events"></ul>
+      </section>
+    </aside>
+    <main>
+      <header>
+        <h2>Chat</h2>
+        <span class="hint">Phase 1 Core · Mock Brain (wechselbar via .env)</span>
+      </header>
+      <div id="chat" class="chat"></div>
+      <form id="form" class="composer">
+        <input id="input" autocomplete="off" placeholder="Jarvis, was soll erledigt werden?" />
+        <button type="submit">Senden</button>
+      </form>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

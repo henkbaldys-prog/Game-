@@ -1,3 +1,25 @@
+# Game- / JARVIS Workspace
+
+This repository contains:
+
+1. **`jarvis/`** — Local multi-agent PC assistant (JARVIS Core, Phase 1)
+2. **`mobile/`** — Game AI Coach (Expo mobile companion for gamers / Wardogs)
+
+## JARVIS (PC Assistant)
+
+```bash
+cd jarvis
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+cp .env.example .env
+pytest
+uvicorn jarvis_app.main:app --reload --port 8787
+```
+
+Docs: `jarvis/docs/ARCHITECTURE.md`, `jarvis/docs/IMPLEMENTATION_PLAN.md`
+
+---
+
 # Game AI Coach
 
 Jarvis-like mobile AI teammate for gamers. First supported game: **Wardogs**. Architecture supports unlimited future games via knowledge packages — no app rebuild required.
