@@ -1,29 +1,24 @@
 # JARVIS — Free (€0) local multi-agent PC assistant
 
-Komplett lokal, **keine bezahlten APIs nötig**. Auf **deinem** PC hat Jarvis vollen Zugriff (Maus, Tastatur, Apps, Dateien, Terminal) — gefährliche Aktionen brauchen Freigabe in der UI.
+**Lokal auf deinem PC nutzen** (nicht in der Cloud) — Anleitung: [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md)
 
-## Schnellstart (dein PC)
+## Windows (schnell)
+
+1. Branch `cursor/jarvis-core-foundation-93a9` klonen oder ZIP laden (siehe LOCAL_SETUP)
+2. Ordner `jarvis` öffnen
+3. `setup.bat` → danach `start.bat`
+4. Browser: http://127.0.0.1:8787
+
+## macOS / Linux
 
 ```bash
 cd jarvis
-python3 -m venv .venv
-# Windows: .venv\Scripts\activate
+chmod +x setup.sh && ./setup.sh
 source .venv/bin/activate
-pip install -e ".[dev]"
-cp .env.example .env
-pytest
-uvicorn jarvis_app.main:app --reload --port 8787
+uvicorn jarvis_app.main:app --host 127.0.0.1 --port 8787
 ```
 
-Öffne http://127.0.0.1:8787
-
-## Besserer kostenloser Brain (optional)
-
-1. Installiere [Ollama](https://ollama.com) (kostenlos)
-2. `ollama pull llama3.2`
-3. In `.env`: `JARVIS_LLM_PROVIDER=ollama`
-
-## €0 Stack
+## €0 stack
 
 | Komponente | Free default |
 |------------|--------------|
@@ -38,20 +33,12 @@ Bezahlte APIs sind **optional**, nie Pflicht.
 
 ## PC-Zugriff
 
-Auf deinem Rechner (mit Display) kann Jarvis:
-
-- Apps & URLs öffnen
-- Tippen, Hotkeys, Maus, Scroll, Screenshot
-- Dateien lesen/schreiben/löschen (Löschen = HIGH → Freigabe)
-- Terminal-Befehle (gefährliche = Freigabe)
-
-**LOW** Risiko: automatisch · **HIGH** Risiko: Approval in der UI
-
-Diese Cloud-VM hat kein Desktop-Display — hier ist `computer.available == false`. Lokal bei dir: voller Zugriff.
+Auf **deinem** Rechner: Apps/URLs, Tippen, Hotkeys, Maus, Scroll, Screenshot, Dateien, Terminal.  
+HIGH-Risk → Freigabe in der UI (Allow führt die Aktion aus).
 
 ## Docs
 
-- [LOCAL_SETUP.md](docs/LOCAL_SETUP.md) — Windows / Linux / macOS
+- [LOCAL_SETUP.md](docs/LOCAL_SETUP.md) — Download + Windows/Linux/macOS
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - [IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)
 - [FREE_STACK.md](docs/FREE_STACK.md)
