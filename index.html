@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Snake</title>
+  </head>
+  <body>
+    <main class="app">
+      <header class="hud">
+        <h1 class="title">NEON<span>SNAKE</span></h1>
+        <div class="scores">
+          <div class="score">
+            <span class="score__label">Score</span>
+            <span class="score__value" id="score">0</span>
+          </div>
+          <div class="score">
+            <span class="score__label">Best</span>
+            <span class="score__value" id="best">0</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="board">
+        <canvas id="game" width="480" height="480" aria-label="Snake game board"></canvas>
+        <div class="overlay" id="overlay">
+          <p class="overlay__title" id="overlay-title">Neon Snake</p>
+          <p class="overlay__hint" id="overlay-hint">
+            Use the arrow keys or WASD to move.<br />Press Space or Enter to start.
+          </p>
+        </div>
+      </div>
+
+      <footer class="controls">
+        <button class="btn" id="start-btn" type="button">Start / Restart</button>
+        <p class="controls__hint">Arrows / WASD to steer &middot; P to pause</p>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
